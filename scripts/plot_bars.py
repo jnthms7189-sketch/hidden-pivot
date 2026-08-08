@@ -3,7 +3,7 @@
 ingestion against a known chart (e.g. compare against Tradovate's own
 charting) before trusting the data for pattern-detection work.
 
-    python scripts/plot_bars.py --symbol ESZ5 --timeframe 1m --limit 300
+    python scripts/plot_bars.py --symbol ESU6 --timeframe 1m --limit 300
 """
 import argparse
 import sqlite3

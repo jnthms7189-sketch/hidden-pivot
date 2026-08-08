@@ -54,12 +54,17 @@ You need, from Tradovate:
 
 ```bash
 # Pull the most recent 5000 1-minute ES bars for a specific contract
-# (Tradovate wants the literal contract symbol, e.g. ESZ5 for Dec 2025 —
-# there's no continuous-contract symbol wired up here yet).
-python scripts/ingest_history.py --symbol ESZ5 --timeframe 1m
+# (Tradovate wants the literal contract symbol -- there's no
+# continuous-contract symbol wired up here yet). ES quarterly contracts
+# cycle H/M/U/Z (Mar/Jun/Sep/Dec); as of Aug 2026 the front month is
+# September 2026, i.e. ESU6. CHECK THIS AGAINST YOUR OWN PLATFORM before
+# running -- the front month rolls roughly a week or two before each
+# contract's expiry, and a symbol from this README will eventually be
+# stale (it already was once, before this line was corrected).
+python scripts/ingest_history.py --symbol ESU6 --timeframe 1m
 
 # Sanity-check what landed by eye, against a chart you already trust.
-python scripts/plot_bars.py --symbol ESZ5 --timeframe 1m --limit 300
+python scripts/plot_bars.py --symbol ESU6 --timeframe 1m --limit 300
 ```
 
 Re-running `ingest_history.py` is safe and idempotent — bars are upserted

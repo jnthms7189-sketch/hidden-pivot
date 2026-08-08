@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Fetch historical bars for one Tradovate contract/timeframe into SQLite.
 
-Examples:
+Examples (ESU6 = the Sep 2026 ES contract, current front month as of
+Aug 2026 -- ES rolls quarterly, H/M/U/Z; check yours before running):
 
-    # One-shot pull of the most recent 5000 1-minute bars for ESZ5.
-    python scripts/ingest_history.py --symbol ESZ5 --timeframe 1m
+    # One-shot pull of the most recent 5000 1-minute bars.
+    python scripts/ingest_history.py --symbol ESU6 --timeframe 1m
 
     # Keep paging further back (unverified chaining, see historical.py).
-    python scripts/ingest_history.py --symbol ESZ5 --timeframe 1m \\
+    python scripts/ingest_history.py --symbol ESU6 --timeframe 1m \\
         --backfill --start 2026-06-01T00:00:00Z --max-batches 40
 
 Run this on a schedule (cron, etc.) without --backfill to accumulate history
@@ -83,7 +84,7 @@ async def run(args: argparse.Namespace) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--symbol", required=True, help="Tradovate contract symbol, e.g. ESZ5")
+    parser.add_argument("--symbol", required=True, help="Tradovate contract symbol, e.g. ESU6")
     parser.add_argument("--timeframe", required=True, help="One of: 1m, 5m, 15m, 30m, 1h, 1d")
     parser.add_argument("--db", default="data/bars.sqlite3", help="Path to the SQLite file")
     parser.add_argument("--batch-size", type=int, default=5000, help="Bars requested per md/getchart call")
