@@ -5,16 +5,37 @@ Automation for Rick Ackerman's "Hidden Pivot" method: the mechanical
 (and other) bars. Full method spec lives with the project owner; this repo
 implements it in stages, per that spec's build-priority order:
 
-1. **Historical/live market data flowing** — *this is what's built so far.*
+1. **Historical/live market data flowing** — *code below was written for
+   this, but see the blocker note right underneath.*
 2. Swing-detection / candidate-C tracking logic, visually verified against
    known charts.
 3. X/P/P2/D calculation and the entry-frequency (P2) cap.
 4. X-to-P trade simulator (long, then reverse/short) and backtesting.
-5. Live OCO order execution via Tradovate's trading API, with a hard-coded
-   account drawdown kill-switch and hedging check, tested on demo first.
+5. ~~Live OCO order execution via Tradovate's trading API~~ — **changed.**
+   Lucid Trading (the prop firm hosting the account) confirmed they don't
+   issue Tradovate/Rithmic API credentials for their accounts, for any
+   language. Direct API execution isn't available. The plan now is a
+   webhook bridge (PickMyTrade or TradersPost, both of which explicitly
+   support Lucid-hosted Tradovate accounts) that we POST a signal to and
+   which places the order on our behalf. See
+   [`docs/execution-bridge.md`](docs/execution-bridge.md) for the research
+   on both services' webhook formats. The account drawdown kill-switch and
+   hedging check still have to live in our own code, upstream of that
+   webhook call — the bridge has no idea about either.
+
+**Status as of this writing: the same missing-credentials problem hits
+Stage 1.** The `hidden_pivot/` code below authenticates against
+Tradovate's own API using a `cid`/`sec` application key pair — the exact
+thing Lucid said they don't issue. So this ingestion path is blocked for
+market data too, not just execution, until a data source is picked that
+doesn't depend on Lucid's Tradovate sub-account (a personal/direct
+Tradovate account, or an independent market-data vendor). That decision
+is **not yet made** — don't spend time debugging `ingest_history.py`
+against Lucid login credentials; it was never going to work, per the same
+restriction that killed direct execution.
 
 Stages 2-5 are not built yet. **Nothing in this repo places or can place a
-trade** — it only reads market data.
+trade** — it only reads market data, and even that is currently blocked.
 
 ## What's here
 
@@ -108,7 +129,10 @@ you assume something's broken:
 ## Not built yet (see Build Priorities above)
 
 Swing/candidate-C detection, X/P/P2/D calculation, the backtest simulator,
-continuous-contract stitching across contract rolls, and all live order
-execution (OCO brackets, the Lucid Trading hedging check, the account
-drawdown kill-switch). None of those should be built or trusted until the
-data layer here has been run and visually verified against real charts.
+continuous-contract stitching across contract rolls, and the webhook call
++ drawdown kill-switch + hedging check that would replace the old
+direct-API execution plan (see `docs/execution-bridge.md`). None of those
+should be built until: (a) a real market-data source is picked and
+`ingest_history.py` (or its replacement) has actually pulled data and been
+visually verified against real charts, and (b) a choice is made between
+PickMyTrade and TradersPost for execution.
